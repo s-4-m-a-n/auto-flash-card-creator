@@ -6,6 +6,7 @@ const $ = (id) => document.getElementById(id);
 let settings;
 let lastCardAt = 0;
 let learningCount = 0;
+let wordCount = 0;
 
 function formatMinutes(minutes) {
   if (minutes < 1) return 'less than a minute';
@@ -19,6 +20,7 @@ async function load() {
   ({ lastCardAt = 0 } = await chrome.storage.local.get('lastCardAt'));
   const words = Object.values(await loadWords());
   learningCount = words.filter((w) => w.status === 'learning').length;
+  wordCount = words.length;
 
   $('cardsEnabled').checked = settings.cardsEnabled;
   for (const group of document.querySelectorAll('.segmented')) {
@@ -45,7 +47,7 @@ async function renderStatus() {
 
   if (!settings.cardsEnabled) {
     status.textContent = 'Off. No cards will pop up.';
-  } else if (!learningCount) {
+  } else if (!wordCount) {
     status.textContent = 'On. Cards start once you look up a word on Google.';
   } else if (settings.cardMode === 'anytime') {
     const alarm = await chrome.alarms.get('flashcard');
@@ -86,7 +88,7 @@ for (const group of document.querySelectorAll('.segmented')) {
 }
 
 $('test').addEventListener('click', () => {
-  if (!learningCount) {
+  if (!wordCount) {
     showToast('No words to quiz yet');
     return;
   }

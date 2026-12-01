@@ -1,6 +1,6 @@
 import { extractTerm } from './parser.js';
 import { loadSettings } from './settings.js';
-import { pickRandomWord } from './cards.js';
+import { pickRandomWord, pickCardMode } from './cards.js';
 
 const SEARCH_FILTER = { url: [{ hostContains: 'google.', pathEquals: '/search' }] };
 const GOOGLE_HOST = /(^|\.)google\.[a-z.]+$/;
@@ -177,6 +177,7 @@ async function showRandomCard() {
   const { words = {}, lastCardTerm } = await chrome.storage.local.get(['words', 'lastCardTerm']);
   const term = pickRandomWord(words, lastCardTerm);
   if (!term) return false;
+  const mode = pickCardMode(words[term]);
 
   // Centre the card over the browser window when there is one.
   const anchor = await chrome.windows.getLastFocused().catch(() => null);
@@ -184,7 +185,7 @@ async function showRandomCard() {
     ? { left: Math.round(anchor.left + (anchor.width - CARD_WIDTH) / 2), top: Math.round(anchor.top + (anchor.height - CARD_HEIGHT) / 2) }
     : {};
   const win = await chrome.windows.create({
-    url: chrome.runtime.getURL(`src/card.html?term=${encodeURIComponent(term)}`),
+    url: chrome.runtime.getURL(`src/card.html?term=${encodeURIComponent(term)}&mode=${mode}`),
     type: 'popup',
     width: CARD_WIDTH,
     height: CARD_HEIGHT,

@@ -9,15 +9,24 @@
 </head>
 <body>
   <main>
-    <p class="muted eyebrow">Do you remember this one?</p>
+    <p class="muted eyebrow" id="eyebrow"></p>
     <div id="card" class="card" tabindex="0">
+      <div id="clue" hidden></div>
       <div id="card-front"></div>
       <div id="card-back" hidden></div>
     </div>
-    <p id="hint" class="muted">Click the card or press <kbd>Space</kbd> to flip</p>
-    <div class="review-actions">
-      <button id="again">Not yet <kbd>1</kbd></button>
-      <button id="know" class="primary">I know it <kbd>2</kbd></button>
+    <p id="hint" class="muted"></p>
+    <p id="result" class="result" hidden></p>
+
+    <!-- Spelling cards: shown until the answer is checked. -->
+    <div class="review-actions" id="check-actions" hidden>
+      <button id="reveal">Show answer</button>
+      <button id="check" class="primary">Check <kbd>Enter</kbd></button>
+    </div>
+
+    <div class="review-actions" id="answer-actions">
+      <button id="again"></button>
+      <button id="know" class="primary"></button>
     </div>
     <p class="links">
       <a href="#" id="full">Open full view</a> · <a href="#" id="settings">Settings</a>

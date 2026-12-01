@@ -31,7 +31,8 @@ FEATURES
 • Popup: a compact list of your words with their main definition. Click a word to see more.
 • Full-page view: every definition grouped by part of speech, with examples, synonyms and how often you've looked the word up
 • Flashcard review: your most-looked-up words come first. Keyboard shortcuts: Space to flip, 1 for "again", 2 for "I know it".
-• Flashcard pop-ups: every so often, a random word you're learning pops up in a small card. Choose how often, show them only when you're idle, or turn them off.
+• Flashcard pop-ups: every so often, a random word pops up in a small card, mostly ones you're still learning, with the occasional known word as a refresher. Choose how often, show them only when you're idle, or turn them off.
+• Spelling practice: some cards show the definition and ask you to fill in the missing letters
 • Toolbar badge shows how many words you're still learning
 • Export your list as a CSV file
 
