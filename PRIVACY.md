@@ -18,6 +18,7 @@ For each word you look up, the extension stores:
 - how many times you looked it up, and when (first and last time)
 - whether you marked it as "Learning" or "Known"
 - its pronunciation, definitions, examples and synonyms
+- any notes you write for it
 
 It also stores your settings, and which word was last shown as a flashcard pop-up and when.
 
@@ -26,6 +27,8 @@ This data is stored only on your computer, in Chrome's extension storage (`chrom
 ## What is sent to third parties
 
 To get a definition, the extension sends **only the word** (for example `ubiquitous`) to the free [Free Dictionary API](https://dictionaryapi.dev) at `api.dictionaryapi.dev`. No search query, browsing history, account information or other identifier is sent. That service's own privacy practices apply to the request.
+
+When you press a 🔊 or 🐢 button, the word is read aloud by Chrome's built-in text-to-speech. The extension picks a voice installed on your computer when one is available. If Chrome only has online voices (for example "Google US English"), Chrome sends the word to Google's speech service to read it.
 
 Nothing else leaves your computer. The extension has no analytics, no ads, no tracking and no server of its own.
 

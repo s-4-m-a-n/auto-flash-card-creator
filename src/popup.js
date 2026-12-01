@@ -1,6 +1,6 @@
 import {
   el, loadWords, onWordsChanged, updateWord, renderSense, definitionStatus,
-  filterWords, statsText, reviewOrder, exportCsv,
+  filterWords, statsText, reviewOrder, exportCsv, renderPronunciation, speakButtons, renderNote,
 } from './common.js';
 
 const $ = (id) => document.getElementById(id);
@@ -35,6 +35,7 @@ function renderList() {
     const head = el('div', 'word-head');
     head.append(el('span', 'term', w.term));
     if (w.phonetic) head.append(el('span', 'phonetic', w.phonetic));
+    if (isOpen) head.append(speakButtons(w.term));
     head.append(el('span', 'count', `${w.count}×`));
     li.append(head);
 
@@ -45,6 +46,8 @@ function renderList() {
     for (const s of (w.senses ?? []).slice(0, visible)) li.append(renderSense(s));
 
     if (isOpen) {
+      const note = renderNote(w);
+      if (note) li.append(note);
       const actions = el('div', 'word-actions');
       const toggle = el('button', '', w.status === 'known' ? 'Back to learning' : 'Mark known');
       toggle.onclick = () => updateWord(w.term, { status: w.status === 'known' ? 'learning' : 'known' });
@@ -113,8 +116,9 @@ function showCard() {
   $('card-front').textContent = term;
   const back = $('card-back');
   back.replaceChildren();
-  if (word.phonetic) back.append(el('p', 'phonetic', word.phonetic));
+  back.append(renderPronunciation(word));
   back.append(definitionStatus(word) ?? '', ...(word.senses ?? []).slice(0, 2).map(renderSense));
+  back.append(renderNote(word) ?? '');
   back.hidden = true;
 }
 

@@ -13,6 +13,7 @@
     <nav>
       <button class="tab active" data-view="list">Words</button>
       <button class="tab" data-view="review">Review</button>
+      <button class="tab" data-view="spelling">Spelling</button>
     </nav>
     <span id="stats" class="muted"></span>
     <button id="export">Export CSV</button>
@@ -47,8 +48,39 @@
       <button id="again">Again <kbd>1</kbd></button>
       <button id="know" class="primary">I know it <kbd>2</kbd></button>
     </div>
-    <p id="review-hint" class="muted">Click the card or press <kbd>Space</kbd> to flip</p>
+    <p id="review-hint" class="muted">Click the card or press <kbd>Space</kbd> to flip · <kbd>P</kbd> to hear it</p>
     <p id="review-empty" class="muted" hidden>No words left to review. 🎉</p>
+  </main>
+
+  <main id="spelling" class="view" hidden>
+    <p id="spell-progress" class="muted"></p>
+    <div id="spell-card" class="card spell-card">
+      <div id="spell-clue"></div>
+      <div id="spell-letters"></div>
+      <div id="spell-back" hidden></div>
+    </div>
+    <p id="spell-result" class="result" hidden></p>
+    <div class="review-actions" id="spell-check-actions">
+      <button id="spell-reveal">Show answer</button>
+      <button id="spell-check" class="primary">Check <kbd>Enter</kbd></button>
+    </div>
+    <div class="review-actions" id="spell-next-actions" hidden>
+      <button id="spell-next" class="primary">Next <kbd>Enter</kbd></button>
+    </div>
+    <p id="spell-hint" class="muted">Type the missing letters, then press <kbd>Enter</kbd></p>
+
+    <section id="spell-done" class="spell-done" hidden>
+      <h2>Session complete</h2>
+      <p id="spell-score"></p>
+      <div id="spell-missed"></div>
+      <div class="review-actions">
+        <button id="spell-retry-missed" class="primary">Practise missed words</button>
+        <button id="spell-restart">Start over</button>
+      </div>
+    </section>
+    <p id="spell-empty" class="muted" hidden>
+      No words to practise yet. Spelling works with words of 4+ letters that have a definition.
+    </p>
   </main>
 
   <script type="module" src="app.js"></script>

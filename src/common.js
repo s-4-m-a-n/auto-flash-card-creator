@@ -26,11 +26,71 @@ export async function updateWord(term, change) {
   await chrome.storage.local.set({ words });
 }
 
+// ---- Pronunciation (text to speech) ----
+
+// Prefers an English voice installed on this computer, so the word isn't sent to
+// an online speech service when a local voice exists.
+function pickVoice() {
+  const english = speechSynthesis.getVoices().filter((v) => /^en([-_]|$)/i.test(v.lang));
+  const us = (v) => /^en[-_]US/i.test(v.lang);
+  return english.find((v) => v.localService && us(v)) ?? english.find((v) => v.localService)
+    ?? english.find(us) ?? english[0] ?? null;
+}
+
+export function speak(text, { slow = false } = {}) {
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = 'en-US';
+  const voice = pickVoice();
+  if (voice) utterance.voice = voice;
+  utterance.rate = slow ? 0.6 : 0.95;
+  speechSynthesis.speak(utterance);
+}
+
+// 🔊 says the word, 🐢 says it slowly. Clicks don't reach the card underneath (no
+// flip) and don't take focus, so typing in a spelling box can carry on.
+// `hideWord` keeps the word out of the tooltip, for spelling clues.
+export function speakButtons(text, { hideWord = false } = {}) {
+  const group = el('span', 'speak');
+  const name = hideWord ? 'the word' : `“${text}”`;
+  for (const [icon, slow, label] of [['🔊', false, `Hear ${name}`], ['🐢', true, `Hear ${name} slowly`]]) {
+    const button = el('button', 'speak-btn', icon);
+    button.type = 'button';
+    button.title = label;
+    button.setAttribute('aria-label', label);
+    button.addEventListener('mousedown', (e) => e.preventDefault());
+    button.addEventListener('click', (e) => {
+      e.stopPropagation();
+      speak(text, { slow });
+    });
+    group.append(button);
+  }
+  return group;
+}
+
+// Phonetic spelling (when the dictionary has one) followed by the speak buttons.
+export function renderPronunciation(word, options) {
+  const p = el('p', 'phonetic pronunciation');
+  if (word.phonetic) p.append(el('span', '', word.phonetic));
+  p.append(speakButtons(word.term, options));
+  return p;
+}
+
 export function renderSense(sense) {
   const p = el('p', 'sense');
   p.append(el('span', 'pos', `${sense.pos} `), sense.def);
   if (sense.example) p.append(' ', el('span', 'example', `“${sense.example}”`));
   return p;
+}
+
+// The user's own note (an example sentence, a memory trick...); null when there isn't one.
+export function renderNote(word) {
+  const text = word.note?.trim();
+  if (!text) return null;
+  const box = el('div', 'note');
+  box.append(el('span', 'note-label', 'Your note'), el('p', 'note-text', text));
+  return box;
 }
 
 // Placeholder for words whose definition is missing; null when there are senses to show.
@@ -65,12 +125,13 @@ function csvCell(value) {
   return `"${String(value).replace(/"/g, '""')}"`;
 }
 
-// One row per word: front (term), back (pronunciation + definitions, one per line).
+// One row per word: front (term), back (pronunciation, definitions and the user's note, one per line).
 // Line breaks inside a quoted cell stay in that cell.
 export function exportCsv(words) {
   const rows = Object.values(words).map((w) => {
     const back = (w.senses ?? []).map((s) => `(${s.pos}) ${s.def}`).join('\n');
-    return [w.term, [w.phonetic, back].filter(Boolean).join('\n')].map(csvCell).join(',');
+    const note = w.note?.trim() ? `Note: ${w.note.trim()}` : '';
+    return [w.term, [w.phonetic, back, note].filter(Boolean).join('\n')].map(csvCell).join(',');
   });
   // The byte-order mark makes Excel read the file as UTF-8, so phonetics like /ə/ display correctly.
   const blob = new Blob(['﻿', rows.join('\r\n')], { type: 'text/csv;charset=utf-8' });

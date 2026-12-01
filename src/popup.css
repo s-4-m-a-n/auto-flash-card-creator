@@ -87,3 +87,41 @@ footer { display: flex; align-items: center; justify-content: space-between; mar
 }
 #card-front { font-size: 22px; font-weight: 600; text-align: center; }
 .review-actions { display: flex; justify-content: center; gap: 8px; }
+
+/* ---- Speak buttons ---- */
+
+.speak { display: inline-flex; gap: 2px; vertical-align: middle; }
+.speak-btn {
+  padding: 0;
+  width: 24px;
+  height: 24px;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+}
+.speak-btn:hover { background: var(--accent-soft); border-color: var(--border); }
+.pronunciation { display: flex; align-items: center; justify-content: center; gap: 6px; }
+
+/* ---- Personal notes ---- */
+
+.note {
+  margin-top: 6px;
+  padding: 6px 10px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  background: var(--accent-soft);
+  text-align: left;
+}
+.note-label {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.note-text { margin: 0; white-space: pre-wrap; }

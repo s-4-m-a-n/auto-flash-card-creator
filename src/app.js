@@ -1,7 +1,9 @@
 import {
   el, loadWords, onWordsChanged, updateWord, renderSense, definitionStatus,
-  filterWords, statsText, reviewOrder, exportCsv,
+  filterWords, statsText, reviewOrder, exportCsv, renderPronunciation, speakButtons, speak, renderNote,
 } from './common.js';
+import { canSpell } from './cards.js';
+import { renderClue, renderLetters, focusFirstBlank, checkLetters, resultText } from './spelling.js';
 
 const $ = (id) => document.getElementById(id);
 const dateFmt = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
@@ -75,6 +77,10 @@ $('open-settings').addEventListener('click', () => chrome.runtime.openOptionsPag
 // ---- Word detail (right) ----
 
 function renderDetail() {
+  // Don't redraw under the user while they type a note (each save changes storage).
+  const editing = document.activeElement;
+  if (editing?.id === 'note-input' && editing.dataset.term === selected) return;
+
   const detail = $('detail');
   detail.replaceChildren();
   const w = words[selected];
@@ -87,6 +93,7 @@ function renderDetail() {
   const title = el('div', 'detail-title');
   title.append(el('h2', '', w.term));
   if (w.phonetic) title.append(el('span', 'phonetic', w.phonetic));
+  title.append(speakButtons(w.term));
   title.append(el('span', 'pill', w.status === 'known' ? 'Known' : 'Learning'));
   inner.append(title);
 
@@ -122,6 +129,8 @@ function renderDetail() {
     inner.append(group);
   }
 
+  inner.append(renderNotesEditor(w));
+
   if (w.synonyms?.length) {
     const syn = el('section', 'synonyms');
     syn.append(el('h3', '', 'Synonyms'));
@@ -132,6 +141,46 @@ function renderDetail() {
   }
 
   detail.append(inner);
+}
+
+// Notes save as you type (debounced) and when the box loses focus.
+function renderNotesEditor(w) {
+  const section = el('section', 'notes');
+  const head = el('div', 'notes-head');
+  const state = el('span', 'save-state muted');
+  const label = el('label', '', 'Your notes');
+  label.htmlFor = 'note-input';
+  head.append(label, state);
+
+  const input = el('textarea');
+  Object.assign(input, {
+    id: 'note-input',
+    value: w.note ?? '',
+    maxLength: 1000,
+    placeholder: 'Your own example sentence, a memory trick, where you came across it…',
+  });
+  input.dataset.term = w.term;
+
+  let timer;
+  const save = async () => {
+    clearTimeout(timer);
+    const note = input.value.trim();
+    if (note === (words[w.term]?.note ?? '').trim()) {
+      state.textContent = note ? 'Saved' : '';
+      return;
+    }
+    await updateWord(w.term, { note });
+    state.textContent = 'Saved';
+  };
+  input.addEventListener('input', () => {
+    state.textContent = 'Saving…';
+    clearTimeout(timer);
+    timer = setTimeout(save, 600);
+  });
+  input.addEventListener('blur', save);
+
+  section.append(head, input, el('p', 'notes-hint muted', 'Shown on the back of this word’s flashcards.'));
+  return section;
 }
 
 // ---- Review (flashcards) ----
@@ -156,8 +205,9 @@ function showCard() {
   $('card-front').textContent = term;
   const back = $('card-back');
   back.replaceChildren();
-  if (word.phonetic) back.append(el('p', 'phonetic', word.phonetic));
+  back.append(renderPronunciation(word));
   back.append(definitionStatus(word) ?? '', ...(word.senses ?? []).map(renderSense));
+  back.append(renderNote(word) ?? '');
   back.hidden = true;
 }
 
@@ -176,6 +226,110 @@ $('card').addEventListener('click', flip);
 $('again').addEventListener('click', again);
 $('know').addEventListener('click', know);
 
+// ---- Spelling practice ----
+
+let spell = null; // the current session
+
+function shuffle(list) {
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+  return list;
+}
+
+// Learning words first (most looked-up first), then known words in random order.
+// `only` limits the session to those terms, e.g. the ones missed last time.
+function startSpelling(only = null) {
+  const eligible = Object.values(words).filter((w) => canSpell(w) && (!only || only.includes(w.term)));
+  const learning = eligible.filter((w) => w.status === 'learning').sort((a, b) => b.count - a.count || b.lastSeen - a.lastSeen);
+  const known = shuffle(eligible.filter((w) => w.status !== 'learning'));
+  const queue = [...learning, ...known].map((w) => w.term);
+  spell = { queue, total: queue.length, rightFirstTry: 0, missed: [], retried: new Set(), answered: false };
+  showSpellCard();
+}
+
+function showSpellCard() {
+  while (spell.queue.length && !words[spell.queue[0]]) spell.queue.shift(); // deleted mid-session
+  const term = spell.queue[0];
+  const done = !term;
+
+  for (const id of ['spell-progress', 'spell-card', 'spell-check-actions', 'spell-hint']) $(id).hidden = done;
+  $('spell-result').hidden = true;
+  $('spell-next-actions').hidden = true;
+  $('spell-empty').hidden = spell.total > 0;
+  $('spell-done').hidden = !done || spell.total === 0;
+  if (done) {
+    showSpellSummary();
+    return;
+  }
+
+  const word = words[term];
+  spell.answered = false;
+  $('spell-progress').textContent = `${spell.queue.length} ${spell.queue.length === 1 ? 'word' : 'words'} left · ${spell.rightFirstTry} right first try`;
+  $('spell-clue').replaceChildren(renderClue(word));
+  $('spell-clue').hidden = false;
+  const row = renderLetters(term, { width: 560, maxCell: 46 });
+  $('spell-letters').replaceChildren(row);
+  const back = $('spell-back');
+  back.replaceChildren(...(word.senses ?? []).slice(0, 3).map(renderSense), renderNote(word) ?? '');
+  back.hidden = true;
+  focusFirstBlank(row);
+}
+
+function checkSpelling({ reveal = false } = {}) {
+  if (!spell || spell.answered || !spell.queue.length) return;
+  spell.answered = true;
+  const term = spell.queue[0];
+  const allRight = checkLetters($('spell-letters'), { reveal });
+
+  // Score first attempts only; a missed word comes back once at the end.
+  let note = '';
+  if (!spell.retried.has(term)) {
+    if (allRight) {
+      spell.rightFirstTry += 1;
+    } else {
+      spell.missed.push(term);
+      spell.retried.add(term);
+      spell.queue.push(term);
+      note = ' It will come up again at the end.';
+    }
+  }
+
+  const result = $('spell-result');
+  result.textContent = resultText(term, allRight, reveal) + note;
+  result.className = `result ${allRight ? 'right' : 'wrong'}`;
+  result.hidden = false;
+  $('spell-clue').hidden = true; // the definitions below repeat it
+  $('spell-back').hidden = false;
+  $('spell-hint').hidden = true;
+  $('spell-check-actions').hidden = true;
+  $('spell-next-actions').hidden = false;
+}
+
+function nextSpelling() {
+  spell.queue.shift();
+  showSpellCard();
+}
+
+function showSpellSummary() {
+  $('spell-score').textContent = `You spelled ${spell.rightFirstTry} of ${spell.total} ${spell.total === 1 ? 'word' : 'words'} right on the first try.`;
+  const missed = $('spell-missed');
+  missed.replaceChildren();
+  if (spell.missed.length) {
+    const chips = el('div', 'chips');
+    chips.append(...spell.missed.map((t) => el('span', 'chip', t)));
+    missed.append(el('p', 'muted', 'Words to keep practising:'), chips);
+  }
+  $('spell-retry-missed').hidden = !spell.missed.length;
+}
+
+$('spell-check').addEventListener('click', () => checkSpelling());
+$('spell-reveal').addEventListener('click', () => checkSpelling({ reveal: true }));
+$('spell-next').addEventListener('click', nextSpelling);
+$('spell-retry-missed').addEventListener('click', () => startSpelling(spell.missed));
+$('spell-restart').addEventListener('click', () => startSpelling());
+
 // ---- Tabs + keyboard ----
 
 let view = 'list';
@@ -184,6 +338,7 @@ function showView(name) {
   document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.dataset.view === name));
   document.querySelectorAll('.view').forEach((v) => { v.hidden = v.id !== name; });
   if (name === 'review') startReview();
+  if (name === 'spelling') startSpelling();
 }
 document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => showView(t.dataset.view)));
 
@@ -191,7 +346,15 @@ document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () 
 document.addEventListener('click', (e) => e.target.closest?.('button')?.blur());
 
 document.addEventListener('keydown', (e) => {
-  if (e.target.closest?.('input, select') || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  // Enter checks the spelling, then moves on; letters go to the letter boxes.
+  if (view === 'spelling' && e.key === 'Enter' && spell?.queue.length) {
+    e.preventDefault();
+    if (spell.answered) nextSpelling();
+    else checkSpelling();
+    return;
+  }
+  if (e.target.closest?.('input, select, textarea')) return;
   if (view === 'list' && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
     e.preventDefault();
     const i = shown.findIndex((w) => w.term === selected);
@@ -201,6 +364,7 @@ document.addEventListener('keydown', (e) => {
     if (e.key === ' ') { e.preventDefault(); flip(); }
     else if (e.key === '1') again();
     else if (e.key === '2') know();
+    else if (e.key.toLowerCase() === 'p') speak(reviewQueue[0]);
   }
 });
 

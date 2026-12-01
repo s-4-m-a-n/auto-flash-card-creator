@@ -27,7 +27,10 @@ Looking up a word again bumps its count and moves it back to *Learning*.
 - Toolbar badge = number of words still being learned.
 - **Popup**: compact list with each word's first definition. Click a word to expand it, and click **↗** to open the full view.
 - **Full view** (opens in a tab): word list plus a detail pane showing every definition grouped by part of speech, with examples, synonyms and lookup history. Use ↑/↓ to move between words.
-- **Review**: flashcards, most-looked-up words first. In the full view, <kbd>Space</kbd> flips, <kbd>1</kbd> = again, <kbd>2</kbd> = I know it.
+- **Review**: flashcards, most-looked-up words first. In the full view, <kbd>Space</kbd> flips, <kbd>1</kbd> = again, <kbd>2</kbd> = I know it, <kbd>P</kbd> = hear it.
+- **Spelling** (full view): go through your words filling in missing letters, with the definition as the clue. <kbd>Enter</kbd> checks, then moves on. Misspelled words come back once at the end, and a summary shows your first-try score.
+- **Your notes**: add your own example sentences or memory tricks to any word in the full view. They save as you type and show on the back of that word's flashcards (and in the CSV export).
+- **Pronunciation**: 🔊 reads a word aloud and 🐢 reads it slowly, wherever its pronunciation is shown.
 - **Flashcard pop-ups**: every 30 minutes a random word pops up in a small card window. Mostly words you're still learning (each is at least 4× as likely as a known word, and known words get at most 1 in 5 cards), with the occasional known word as a refresher. About 40% of cards are spelling cards: you see the definition and fill in the missing letters. In **⚙ Settings** you can change the interval, switch to "only when I'm idle" (no keyboard/mouse input for a few minutes), or turn it off. Cards are skipped while a tab is playing sound, a window is fullscreen or the screen is locked.
 - **Export CSV**: downloads a `front,back` file with every word and its definitions.
 

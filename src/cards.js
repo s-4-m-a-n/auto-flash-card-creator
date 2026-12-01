@@ -38,12 +38,14 @@ const MIN_SPELLING_LETTERS = 4;
 
 const isLetter = (ch) => /\p{L}/u.test(ch);
 
+// Spelling needs a word long enough to blank letters in, and a definition to serve as the clue.
+export function canSpell(word) {
+  return [...word.term].filter(isLetter).length >= MIN_SPELLING_LETTERS && word.senses?.length > 0;
+}
+
 // 'spell' asks the user to fill in missing letters; 'meaning' is the classic flip card.
-// Spelling needs a definition to serve as the clue.
 export function pickCardMode(word, random = Math.random) {
-  const letters = [...word.term].filter(isLetter).length;
-  const eligible = letters >= MIN_SPELLING_LETTERS && word.senses?.length > 0;
-  return eligible && random() < SPELLING_CHANCE ? 'spell' : 'meaning';
+  return canSpell(word) && random() < SPELLING_CHANCE ? 'spell' : 'meaning';
 }
 
 // Indexes (into [...term]) of the letters to hide: about 40% of them, never the

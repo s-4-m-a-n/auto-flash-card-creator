@@ -1,10 +1,5 @@
 /* Small pop-up flashcard window; builds on app.css. */
 
-:root {
-  --right: #1f9d55;
-  --wrong: #e5484d;
-}
-
 main {
   flex: 1;
   display: flex;
@@ -28,45 +23,3 @@ main > :not(.card) { flex: none; }
 #hint { margin: 0; font-size: 13px; }
 .links { margin: 0; font-size: 13px; color: var(--muted); }
 .links a { color: var(--accent); }
-
-/* ---- Spelling cards ---- */
-
-#clue { text-align: center; font-size: 14px; }
-#clue .phonetic { margin: 0 0 6px; color: var(--muted); }
-#clue .sense { margin: 0; }
-
-/* --cell is set from the word length so long words still fit on one line. */
-.letters {
-  --cell: 34px;
-  display: flex;
-  justify-content: center;
-  gap: 4px;
-  margin-top: 4px;
-}
-.letter, .gap {
-  flex: none;
-  width: var(--cell);
-  height: calc(var(--cell) * 1.25);
-  font: 600 calc(var(--cell) * 0.62) / 1 system-ui, sans-serif;
-  text-align: center;
-  display: grid;
-  place-items: center;
-}
-.gap { width: calc(var(--cell) * 0.5); }
-input.letter {
-  padding: 0;
-  border: none;
-  border-bottom: 3px solid var(--accent);
-  border-radius: 6px 6px 0 0;
-  background: var(--accent-soft);
-  color: var(--text);
-  caret-color: var(--accent);
-  text-transform: lowercase;
-}
-input.letter:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
-input.letter.right { border-color: var(--right); background: rgba(31, 157, 85, 0.14); color: var(--right); }
-input.letter.wrong { border-color: var(--wrong); background: rgba(229, 72, 77, 0.14); color: var(--wrong); }
-
-.result { margin: 0; font-size: 14px; font-weight: 600; }
-.result.right { color: var(--right); }
-.result.wrong { color: var(--wrong); }

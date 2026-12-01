@@ -1,5 +1,5 @@
-import { el, loadWords, updateWord, renderSense, definitionStatus } from './common.js';
-import { chooseBlanks, maskTerm } from './cards.js';
+import { el, loadWords, updateWord, renderSense, definitionStatus, renderPronunciation, speak, renderNote } from './common.js';
+import { renderClue, renderLetters, focusFirstBlank, checkLetters, resultText } from './spelling.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -22,15 +22,16 @@ async function load() {
   setButton($('know'), isKnown ? 'Still know it' : 'I know it', '2');
 
   const back = $('card-back');
-  if (word.phonetic) back.append(el('p', 'phonetic', word.phonetic));
+  back.append(renderPronunciation(word));
   back.append(definitionStatus(word) ?? '', ...(word.senses ?? []).slice(0, 3).map(renderSense));
+  back.append(renderNote(word) ?? '');
 
   if (mode === 'spell') {
     setUpSpelling(word);
   } else {
     $('eyebrow').textContent = isKnown ? 'A word you know. Still remember it?' : 'Do you remember this one?';
     $('card-front').textContent = word.term;
-    $('hint').innerHTML = 'Click the card or press <kbd>Space</kbd> to flip';
+    $('hint').innerHTML = 'Press <kbd>Space</kbd> to flip · <kbd>P</kbd> to hear it';
   }
 }
 
@@ -54,64 +55,20 @@ function setUpSpelling(word) {
   $('check-actions').hidden = false;
   $('answer-actions').hidden = true;
 
-  // Clue: pronunciation and first definition, with the word itself hidden.
-  const clue = $('clue');
-  const sense = word.senses[0];
-  if (word.phonetic) clue.append(el('p', 'phonetic', word.phonetic));
-  clue.append(renderSense({ pos: sense.pos, def: maskTerm(sense.def, word.term) }));
-  clue.hidden = false;
-
-  const chars = [...word.term];
-  const blanks = new Set(chooseBlanks(word.term));
-  const row = el('div', 'letters');
-  row.style.setProperty('--cell', `${Math.max(20, Math.min(34, Math.floor(380 / chars.length) - 4))}px`);
-  for (const [i, ch] of chars.entries()) {
-    if (ch === ' ') {
-      row.append(el('span', 'gap'));
-    } else if (blanks.has(i)) {
-      const input = el('input', 'letter');
-      Object.assign(input, { maxLength: 1, autocomplete: 'off', spellcheck: false });
-      input.dataset.answer = ch;
-      input.setAttribute('aria-label', `Letter ${i + 1}`);
-      row.append(input);
-    } else {
-      row.append(el('span', 'letter', ch));
-    }
-  }
+  $('clue').replaceChildren(renderClue(word));
+  $('clue').hidden = false;
+  const row = renderLetters(word.term);
   $('card-front').replaceChildren(row);
-  wireLetterInputs([...row.querySelectorAll('input')]);
-}
-
-function wireLetterInputs(inputs) {
-  inputs.forEach((input, i) => {
-    input.addEventListener('input', () => {
-      input.value = input.value.slice(-1);
-      if (input.value) inputs[i + 1]?.focus();
-    });
-    input.addEventListener('keydown', (e) => {
-      if (e.key === 'Backspace' && !input.value) inputs[i - 1]?.focus();
-      else if (e.key === 'ArrowLeft') inputs[i - 1]?.focus();
-      else if (e.key === 'ArrowRight') inputs[i + 1]?.focus();
-    });
-  });
-  inputs[0]?.focus();
+  focusFirstBlank(row);
 }
 
 function check({ reveal = false } = {}) {
   if (answered) return;
   answered = true;
 
-  let allRight = true;
-  for (const input of document.querySelectorAll('input.letter')) {
-    const right = !reveal && input.value.toLowerCase() === input.dataset.answer.toLowerCase();
-    allRight &&= right;
-    input.value = input.dataset.answer; // show the correct letter either way
-    input.readOnly = true;
-    input.classList.add(right ? 'right' : 'wrong');
-  }
-
+  const allRight = checkLetters($('card-front'), { reveal });
   const result = $('result');
-  result.textContent = allRight ? '✓ Correct!' : reveal ? `It's spelled “${term}”.` : `Not quite. It's spelled “${term}”.`;
+  result.textContent = resultText(term, allRight, reveal);
   result.className = `result ${allRight ? 'right' : 'wrong'}`;
   result.hidden = false;
 
@@ -120,7 +77,6 @@ function check({ reveal = false } = {}) {
   $('hint').hidden = true;
   $('check-actions').hidden = true;
   $('answer-actions').hidden = false;
-  document.activeElement?.blur();
 }
 
 // ---- Answers ----
@@ -160,6 +116,7 @@ document.addEventListener('keydown', (e) => {
   else if (e.key === ' ') { e.preventDefault(); flip(); }
   else if (e.key === '1') again();
   else if (e.key === '2') know();
+  else if (e.key.toLowerCase() === 'p') speak(term);
 });
 
 load();
