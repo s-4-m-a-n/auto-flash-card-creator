@@ -8,5 +8,5 @@ out="dist/vocab-tracker-${version}.zip"
 
 mkdir -p dist
 rm -f "$out"
-zip -q -r "$out" manifest.json src icons/*.png -x '*.DS_Store'
+zip -q -r "$out" manifest.json LICENSE.md src icons/*.png -x '*.DS_Store'
 echo "$out"

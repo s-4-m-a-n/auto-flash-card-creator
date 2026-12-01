@@ -50,3 +50,13 @@ Your word list stays in your browser. Only the looked-up word is sent to diction
 
 `npm run package` builds `dist/vocab-tracker-<version>.zip` for the Chrome Web Store. Bump `version` in `manifest.json` before each upload.
 Listing text, permission justifications and store images are in [`store/`](store/listing.md).
+
+## Contributing
+
+Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for how to get set up and the contribution terms.
+
+## License
+
+[PolyForm Noncommercial 1.0.0](LICENSE.md). You're free to use, study, modify and share this code for personal, educational, research or other **noncommercial** purposes. **Commercial use is not permitted**: you may not sell it, include it in a paid product or service, or use it for a business's commercial benefit without separate permission from the author. To ask about commercial use, [open an issue](https://github.com/s-4-m-a-n/auto-flash-card-creator/issues).
+
+Copies you share must include the license terms and the `Required Notice` line at the top of [LICENSE.md](LICENSE.md).

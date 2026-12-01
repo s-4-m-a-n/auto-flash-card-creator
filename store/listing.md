@@ -40,7 +40,7 @@ FEATURES
 PRIVATE BY DESIGN
 • Your word list stays on your computer. No account, no sync, no analytics, no ads.
 • The only thing sent anywhere is the word itself, to the free Dictionary API (dictionaryapi.dev), to fetch its definition.
-• Open source: https://github.com/s-4-m-a-n/auto-flash-card-creator
+• Source code (free for noncommercial use): https://github.com/s-4-m-a-n/auto-flash-card-creator
 ```
 
 **Graphic assets** (all in this folder):
