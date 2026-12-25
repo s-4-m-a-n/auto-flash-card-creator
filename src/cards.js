@@ -1,6 +1,7 @@
 // Choosing what the pop-up flashcard shows. Pure functions, so they can be unit-tested.
 
-// Learning words weigh LEARNING_BASE + lookups, known words weigh 1, so every
+// Learning words weigh LEARNING_BASE + lookups (at least 1, as words added by hand
+// start at 0), known words weigh 1, so every
 // learning word is at least 4× as likely as any known word.
 const LEARNING_BASE = 3;
 const KNOWN_WEIGHT = 1;
@@ -14,7 +15,7 @@ export function pickRandomWord(words, exclude = null, random = Math.random) {
 
   const learning = pool.filter((w) => w.status === 'learning');
   const known = pool.filter((w) => w.status !== 'learning');
-  const learningWeights = learning.map((w) => LEARNING_BASE + w.count);
+  const learningWeights = learning.map((w) => LEARNING_BASE + Math.max(1, w.count));
   const learningTotal = learningWeights.reduce((sum, w) => sum + w, 0);
   let knownTotal = known.length * KNOWN_WEIGHT;
   if (learningTotal > 0) {

@@ -1,6 +1,6 @@
 import {
   el, loadWords, onWordsChanged, updateWord, renderSense, definitionStatus,
-  filterWords, statsText, reviewOrder, exportCsv, renderPronunciation, speakButtons, renderNote,
+  filterWords, statsText, reviewOrder, exportCsv, renderPronunciation, speakButtons, renderNote, setupAddForm,
 } from './common.js';
 
 const $ = (id) => document.getElementById(id);
@@ -36,7 +36,7 @@ function renderList() {
     head.append(el('span', 'term', w.term));
     if (w.phonetic) head.append(el('span', 'phonetic', w.phonetic));
     if (isOpen) head.append(speakButtons(w.term));
-    head.append(el('span', 'count', `${w.count}×`));
+    if (w.count) head.append(el('span', 'count', `${w.count}×`));
     li.append(head);
 
     const status = definitionStatus(w);
@@ -72,6 +72,16 @@ function renderList() {
   $('empty').hidden = Object.keys(words).length > 0;
   $('stats').textContent = statsText(words);
 }
+
+// Show the word that was just added, opened, whatever the list was filtered to.
+setupAddForm($('add-form'), async (term) => {
+  words = await loadWords();
+  $('search').value = '';
+  if (words[term] && $('filter').value !== 'all') $('filter').value = words[term].status;
+  expanded = term;
+  renderList();
+  $('words').querySelector('.open')?.scrollIntoView({ block: 'nearest' });
+});
 
 $('search').addEventListener('input', renderList);
 $('filter').addEventListener('change', renderList);

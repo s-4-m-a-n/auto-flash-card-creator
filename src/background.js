@@ -1,4 +1,4 @@
-import { extractTerm } from './parser.js';
+import { extractTerm, normalizeTerm } from './parser.js';
 import { loadSettings } from './settings.js';
 import { pickRandomWord, pickCardMode } from './cards.js';
 
@@ -41,10 +41,15 @@ function enqueue(task) {
   return queue;
 }
 
+function newEntry(term, now) {
+  return { term, count: 0, firstSeen: now, lastSeen: now, status: 'learning', phonetic: '', senses: null };
+}
+
 async function recordLookup(term) {
   const { words = {} } = await chrome.storage.local.get('words');
   const now = Date.now();
-  const entry = words[term] ?? { term, count: 0, firstSeen: now, status: 'learning', phonetic: '', senses: null };
+  const entry = words[term] ?? newEntry(term, now);
+  if (entry.count === 0) entry.firstSeen = now; // added by hand earlier; this is the first lookup
   entry.count += 1;
   entry.lastSeen = now;
   // Looking a word up again means you don't know it yet.
@@ -53,6 +58,21 @@ async function recordLookup(term) {
   await chrome.storage.local.set({ words });
 
   if (entry.senses === null) fetchDefinition(term);
+}
+
+// Adds a word the user typed in. It starts with a count of 0 because it wasn't looked up,
+// and a word that's already saved is left as it is.
+async function addWord(text) {
+  const term = normalizeTerm(text);
+  if (!term) return { result: 'invalid' };
+  const { words = {} } = await chrome.storage.local.get('words');
+  const exists = Object.hasOwn(words, term);
+  if (!exists) {
+    words[term] = newEntry(term, Date.now());
+    await chrome.storage.local.set({ words });
+  }
+  if (words[term].senses === null) fetchDefinition(term);
+  return { result: exists ? 'exists' : 'added', term };
 }
 
 async function fetchDefinition(term) {
@@ -129,8 +149,12 @@ chrome.alarms.onAlarm.addListener((alarm) => {
 });
 applySchedule();
 
-chrome.runtime.onMessage.addListener((message) => {
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message?.type === 'show-card') showRandomCard();
+  if (message?.type === 'add-word') {
+    enqueue(() => addWord(message.text)).then(sendResponse);
+    return true; // the response is sent asynchronously
+  }
 });
 
 async function applySchedule() {

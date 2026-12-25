@@ -26,6 +26,33 @@ export async function updateWord(term, change) {
   await chrome.storage.local.set({ words });
 }
 
+// ---- Adding a word by hand ----
+
+// Wires up the "Add a word" form. The background worker does the saving, so it can't clash
+// with a lookup and the definition still arrives if the popup closes.
+// `onSaved(term)` is called for new words and for ones already in the list.
+export function setupAddForm(form, onSaved) {
+  const input = form.querySelector('input');
+  const message = form.querySelector('.add-message');
+  const show = (text, isError = false) => {
+    message.textContent = text;
+    message.classList.toggle('error', isError);
+    message.hidden = !text;
+  };
+
+  input.addEventListener('input', () => show(''));
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!input.value.trim()) return;
+    const response = await chrome.runtime.sendMessage({ type: 'add-word', text: input.value }).catch(() => null);
+    if (!response) return show('Couldn’t save that word. Please try again.', true);
+    if (response.result === 'invalid') return show('Enter a word or a phrase of up to 3 words, letters only.', true);
+    input.value = '';
+    await onSaved(response.term);
+    show(response.result === 'exists' ? `“${response.term}” is already in your list.` : `Added “${response.term}”.`);
+  });
+}
+
 // ---- Pronunciation (text to speech) ----
 
 // Prefers an English voice installed on this computer, so the word isn't sent to

@@ -77,3 +77,13 @@ test('masks the word and its forms inside the clue', () => {
   assert.equal(maskTerm('That which is peculiar; peculiarly odd. Peculiar!', 'peculiar'), 'That which is _____; _____ odd. _____!');
   assert.equal(maskTerm('Out of the ordinary.', 'peculiar'), 'Out of the ordinary.');
 });
+
+test('a word added by hand (no lookups yet) is still 4x as likely as a known word', () => {
+  const words = {
+    added: { term: 'added', status: 'learning', count: 0 },
+    known: { term: 'known', status: 'known', count: 9 },
+  };
+  // Weights 4 and 1, so the first 80% of rolls are the added word.
+  assert.equal(pickRandomWord(words, null, () => 0.79), 'added');
+  assert.equal(pickRandomWord(words, null, () => 0.81), 'known');
+});

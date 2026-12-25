@@ -1,8 +1,8 @@
 # Vocab Tracker — Privacy Policy
 
-_Last updated: November 27, 2026_
+_Last updated: December 25, 2026_
 
-Vocab Tracker is a Chrome extension that saves the words you look up on Google so you can review them as flashcards. This policy explains what data it handles and where that data goes.
+Vocab Tracker is a Chrome extension that saves the words you look up on Google, and any words you add yourself, so you can review them as flashcards. This policy explains what data it handles and where that data goes.
 
 ## What the extension reads
 
@@ -12,10 +12,10 @@ To decide when to pop up a flashcard, the extension also checks whether you are 
 
 ## What the extension stores
 
-For each word you look up, the extension stores:
+For each word you look up or add, the extension stores:
 
 - the word itself
-- how many times you looked it up, and when (first and last time)
+- how many times you looked it up, and when (first and last time), or when you added it
 - whether you marked it as "Learning" or "Known"
 - its pronunciation, definitions, examples and synonyms
 - any notes you write for it

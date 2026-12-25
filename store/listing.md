@@ -18,7 +18,7 @@ Automatically collects words you look up on Google ("<word> meaning", "define <w
 **Description:**
 
 ```
-Look up a word, and it's saved for you as a flashcard. No copying and pasting, no "add word" button.
+Look up a word, and it's saved for you as a flashcard. No copying and pasting.
 
 Vocab Tracker notices when you search Google for a word's meaning, from the address bar or google.com, and quietly adds that word to your list with its definition. If you search the same word again, it knows the word hasn't stuck yet and moves it back to the front of your review pile.
 
@@ -26,6 +26,7 @@ HOW IT WORKS
 • Search the way you already do: "ubiquitous meaning", "define ephemeral", "what does laconic mean", "meaning of quixotic", "serendipity meaning in hindi"
 • The word is saved automatically with its pronunciation, definitions, examples and synonyms
 • Ordinary searches are ignored, and only "what does this word mean" searches are saved
+• Came across a word somewhere else? Type it into "Add a word" and its definition is filled in for you
 
 FEATURES
 • Popup: a compact list of your words with their main definition. Click a word to see more.
@@ -61,7 +62,7 @@ PRIVATE BY DESIGN
 **Single purpose:**
 
 ```
-Saves the words a user looks up on Google (searches like "<word> meaning" or "define <word>") to a local word list with their definitions, so the user can review them as flashcards.
+Saves the words a user looks up on Google (searches like "<word> meaning" or "define <word>"), or types in directly, to a local word list with their definitions, so the user can review them as flashcards.
 ```
 
 **Permission justifications:**

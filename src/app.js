@@ -1,6 +1,6 @@
 import {
   el, loadWords, onWordsChanged, updateWord, renderSense, definitionStatus,
-  filterWords, statsText, reviewOrder, exportCsv, renderPronunciation, speakButtons, speak, renderNote,
+  filterWords, statsText, reviewOrder, exportCsv, renderPronunciation, speakButtons, speak, renderNote, setupAddForm,
 } from './common.js';
 import { canSpell } from './cards.js';
 import { renderClue, renderLetters, focusFirstBlank, checkLetters, resultText } from './spelling.js';
@@ -17,7 +17,10 @@ let reviewTotal = 0;
 // The popup links to a specific word as app.html#<term>.
 function selectFromHash() {
   const term = decodeURIComponent(location.hash.slice(1));
-  if (!term) return;
+  if (term) revealWord(term);
+}
+
+function revealWord(term) {
   // Make sure the word isn't hidden by the current filter.
   if (words[term] && $('filter').value !== 'all' && words[term].status !== $('filter').value) $('filter').value = 'all';
   $('search').value = '';
@@ -51,7 +54,8 @@ function renderList() {
   for (const w of shown) {
     const li = el('li', w.term === selected ? 'word selected' : 'word');
     const head = el('div', 'word-head');
-    head.append(el('span', 'term', w.term), el('span', 'count', `${w.count}×`));
+    head.append(el('span', 'term', w.term));
+    if (w.count) head.append(el('span', 'count', `${w.count}×`));
     li.append(head, el('p', 'preview', w.senses?.[0]?.def ?? ''));
     li.addEventListener('click', () => select(w.term));
     list.append(li);
@@ -68,6 +72,11 @@ function select(term) {
   $('words').querySelector('.selected')?.scrollIntoView({ block: 'nearest' });
   renderDetail();
 }
+
+setupAddForm($('add-form'), async (term) => {
+  words = await loadWords();
+  revealWord(term);
+});
 
 $('search').addEventListener('input', renderList);
 $('filter').addEventListener('change', renderList);
@@ -97,8 +106,9 @@ function renderDetail() {
   title.append(el('span', 'pill', w.status === 'known' ? 'Known' : 'Learning'));
   inner.append(title);
 
-  inner.append(el('p', 'meta',
-    `Looked up ${w.count} ${w.count === 1 ? 'time' : 'times'} · first on ${dateFmt.format(w.firstSeen)} · last on ${dateFmt.format(w.lastSeen)}`));
+  inner.append(el('p', 'meta', w.count === 0
+    ? `Added by you on ${dateFmt.format(w.firstSeen)}`
+    : `Looked up ${w.count} ${w.count === 1 ? 'time' : 'times'} · first on ${dateFmt.format(w.firstSeen)} · last on ${dateFmt.format(w.lastSeen)}`));
 
   const actions = el('div', 'detail-actions');
   const toggle = el('button', 'primary', w.status === 'known' ? 'Back to learning' : 'Mark known');

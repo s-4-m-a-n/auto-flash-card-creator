@@ -17,6 +17,11 @@
   </header>
 
   <section id="list" class="view">
+    <form id="add-form" class="add-form">
+      <input type="text" placeholder="Add a word" aria-label="Add a word" maxlength="60" autocomplete="off">
+      <button class="primary">Add</button>
+      <p class="add-message" role="status" hidden></p>
+    </form>
     <div class="toolbar">
       <input id="search" type="search" placeholder="Filter words">
       <select id="filter">
@@ -27,7 +32,7 @@
     </div>
     <ul id="words"></ul>
     <p id="empty" class="muted" hidden>
-      Nothing yet. Search Google for something like <em>“ubiquitous meaning”</em> and it shows up here.
+      Nothing yet. Search Google for something like <em>“ubiquitous meaning”</em> and it shows up here, or add a word yourself above.
     </p>
     <footer>
       <span id="stats" class="muted"></span>

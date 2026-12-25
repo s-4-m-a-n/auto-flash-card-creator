@@ -17,6 +17,8 @@ Terms can be 1–3 words (e.g. `carpe diem meaning`). Generic queries like `mean
 
 Looking up a word again bumps its count and moves it back to *Learning*.
 
+You can also add a word directly: type it into **Add a word** in the popup or the full view and press <kbd>Enter</kbd>. Its definition is fetched the same way.
+
 ## Install
 
 1. Open `chrome://extensions` and turn on **Developer mode**.

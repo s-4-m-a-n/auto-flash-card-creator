@@ -16,20 +16,30 @@ const STOPLIST = new Set([
 // One to three words of letters, apostrophes or hyphens.
 const TERM = /^\p{L}[\p{L}'-]*(?: \p{L}[\p{L}'-]*){0,2}$/u;
 
-export function extractTerm(query) {
-  if (!query) return null;
-  const q = query
+function clean(text) {
+  return text
     .toLowerCase()
     .replace(/[“”"?!.]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+// Tidies a word or short phrase into the form it's saved under, or null if it isn't one.
+// Used as is for words typed in by hand, where the stoplist doesn't apply.
+export function normalizeTerm(text) {
+  const term = clean(text ?? '').replace(/[‘’]/g, "'").replace(/^'+|'+$/g, '').trim();
+  return term.length <= 40 && TERM.test(term) ? term : null;
+}
+
+export function extractTerm(query) {
+  if (!query) return null;
+  const q = clean(query);
 
   for (const pattern of PATTERNS) {
     const match = q.match(pattern);
     if (!match) continue;
-    const term = match[1].replace(/^['‘’]+|['‘’]+$/g, '').trim();
-    if (term.length <= 40 && TERM.test(term) && !STOPLIST.has(term)) return term;
-    return null;
+    const term = normalizeTerm(match[1]);
+    return STOPLIST.has(term) ? null : term;
   }
   return null;
 }
